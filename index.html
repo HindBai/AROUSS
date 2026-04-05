@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hind & Ahmed — 28 June 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Cinzel:wght@400;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+:root {
+  --blush: #fdf0f0;
+  --rose: #c8506a;
+  --rose-dark: #9a2d45;
+  --rose-deep: #6a1530;
+  --gold: #b8861a;
+  --gold-light: #d4a840;
+  --gold-pale: #f5ead0;
+  --green: #6b8f5e;
+  --cream: #fefaf6;
+  --border: rgba(184,134,26,0.25);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { background:var(--cream); font-family:'Amiri',serif; color:var(--rose-deep); overflow-x:hidden; direction:rtl; }
+
+/* ── ENVELOPE SCREEN ── */
+#env-screen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(160deg,#fdf0f0,#f9dede,#fdf5f0);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  transition: opacity 0.7s ease;
+}
+#env-screen.hide { opacity: 0; pointer-events: none; }
+
+.env-pretitle { font-family:'Cinzel',serif; font-size:10px; letter-spacing:6px; text-transform:uppercase; color:var(--gold); }
+.env-names { font-family:'Great Vibes',cursive; font-size:clamp(40px,8vw,72px); color:var(--rose-deep); }
+
+.envelope-wrap { position:relative; width:260px; height:180px; cursor:pointer; }
+.envelope-wrap:hover .flap { transform: rotateX(160deg); }
+
+.env-body {
+  position:absolute; inset:0;
+  background: #fef8f8;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 40px rgba(180,80,100,0.15);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+/* bottom triangle */
+.tri-bottom {
+  position:absolute; bottom:0; left:0;
+  width:0; height:0;
+  border-left:130px solid transparent;
+  border-right:130px solid transparent;
+  border-bottom:90px solid #f5d8d8;
+  z-index:1;
+}
+/* left triangle */
+.tri-left {
+  position:absolute; top:0; left:0;
+  width:0; height:0;
+  border-left:130px solid #f2cccc;
+  border-top:90px solid transparent;
+  border-bottom:90px solid transparent;
+  z-index:1;
+}
+/* right triangle */
+.tri-right {
+  position:absolute; top:0; right:0;
+  width:0; height:0;
+  border-right:130px solid #eec8c8;
+  border-top:90px solid transparent;
+  border-bottom:90px solid transparent;
+  z-index:1;
+}
+/* flap */
+.flap {
+  position:absolute; top:0; left:0; z-index:3;
+  width:0; height:0;
+  border-left:130px solid transparent;
+  border-right:130px solid transparent;
+  border-top:95px solid #f0c0c0;
+  transform-origin: top center;
+  transition: transform 0.5s ease;
+}
+/* seal */
+.seal {
+  position:absolute; top:50%; left:50%;
+  transform: translate(-50%,-50%);
+  z-index:4;
+  width:46px; height:46px; border-radius:50%;
+  background: var(--rose);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 2px 12px rgba(160,60,80,0.35);
+  transition: transform 0.3s;
+}
+.envelope-wrap:hover .seal { transform: translate(-50%,-50%) scale(1.1); }
+.seal span { font-family:'Great Vibes',cursive; font-size:17px; color:#fff5e8; line-height:1; }
+
+.env-hint { font-family:'Cinzel',serif; font-size:9px; letter-spacing:4px; color:rgba(106,21,48,0.45); text-transform:uppercase; animation: pulse 2.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+/* ── NAV ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  padding:14px 28px; display:flex; justify-content:space-between; align-items:center;
+  background:rgba(254,250,246,0.97); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo { font-family:'Great Vibes',cursive; font-size:28px; color:var(--rose-dark); }
+.nav-links { display:flex; gap:28px; list-style:none; }
+@media(max-width:900px){ .nav-links{ display:none !important; } .burger{ display:flex !important; } }
+.nav-links a { font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--rose-dark); text-decoration:none; font-weight:600; transition:color .3s; }
+.nav-links a:hover { color:var(--gold); }
+
+/* hamburger */
+.burger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; background:none; border:none; }
+.burger span { display:block; width:24px; height:2px; background:var(--rose-dark); border-radius:2px; transition:all .3s; }
+
+/* mobile menu */
+.nav-mobile { display:none; position:fixed; top:0; left:0; right:0; bottom:0; z-index:99;
+  background:rgba(254,250,246,0.98); flex-direction:column; align-items:center; justify-content:center; gap:36px; }
+.nav-mobile.open { display:flex; }
+.nav-mobile a { font-family:'Cinzel',serif; font-size:12px; letter-spacing:5px; text-transform:uppercase; color:var(--rose-dark); text-decoration:none; font-weight:600; }
+.nav-mobile a:hover { color:var(--gold); }
+.nav-mobile-close { font-family:'Great Vibes',cursive; font-size:42px; color:var(--rose); cursor:pointer; margin-bottom:10px; }
+
+/* ── SHARED ── */
+.s-label { font-family:'Cinzel',serif; font-size:9px; letter-spacing:6px; text-transform:uppercase; color:var(--gold); text-align:center; margin-bottom:10px; font-weight:600; }
+.s-title { font-family:'Playfair Display',serif; font-size:clamp(26px,4vw,46px); color:var(--rose-deep); text-align:center; margin-bottom:40px; font-style:italic; font-weight:600; }
+.divider { display:flex; align-items:center; gap:10px; max-width:400px; margin:0 auto 48px; }
+.divider .line { flex:1; height:1px; background:linear-gradient(to right,transparent,var(--gold-light),transparent); }
+.divider .gem { width:7px; height:7px; background:var(--gold); transform:rotate(45deg); }
+section { padding:100px 40px; }
+.reveal { opacity:0; transform:translateY(22px); transition:opacity .8s,transform .8s; }
+.reveal.visible { opacity:1; transform:none; }
+
+/* ── HERO ── */
+#hero {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(160deg,#fff7f7,#fdf0f0,#fbe8e8);
+  position:relative; overflow:hidden;
+}
+#petals { position:absolute; inset:0; pointer-events:none; }
+.petal { position:absolute; border-radius:50% 0 50% 0; animation:fall linear infinite; opacity:0; }
+@keyframes fall { 0%{opacity:0;transform:translateY(-40px) rotate(0deg)} 10%{opacity:.7} 90%{opacity:.3} 100%{opacity:0;transform:translateY(105vh) rotate(360deg) translateX(30px)} }
+
+.hero-inner { position:relative; z-index:2; text-align:center; padding:130px 30px 80px; max-width:780px; }
+.hero-pre { font-family:'Cinzel',serif; font-size:10px; letter-spacing:7px; text-transform:uppercase; color:var(--gold); margin-bottom:20px; font-weight:600; }
+.hero-names { display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; margin-bottom:8px; }
+.hero-name { font-family:'Great Vibes',cursive; font-size:clamp(68px,11vw,120px); color:var(--rose-deep); line-height:1; }
+.hero-amp { font-family:'Playfair Display',serif; font-style:italic; font-size:clamp(30px,5vw,52px); color:var(--gold); }
+.flag { display:inline-block; width:30px; height:20px; border-radius:2px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.15); vertical-align:middle; position:relative; top:-4px; }
+.hero-date { font-family:'Cinzel',serif; font-size:13px; letter-spacing:7px; color:var(--rose); margin:16px 0 8px; font-weight:600; }
+.hero-tagline { font-style:italic; font-size:21px; color:var(--rose-dark); margin-bottom:34px; font-weight:500; }
+.scroll-hint { font-family:'Cinzel',serif; font-size:9px; letter-spacing:4px; text-transform:uppercase; color:rgba(154,45,69,0.5); animation:pulse 3s ease-in-out infinite; }
+
+/* ── STORY ── */
+#story { background:linear-gradient(180deg,var(--cream),#fdf5f5); }
+.story-grid { display:grid; grid-template-columns:1fr 1fr; max-width:920px; margin:0 auto; border:1px solid var(--border); }
+.s-card { padding:48px 40px; }
+.s-card:first-child { border-right:1px solid var(--border); text-align:right; }
+.s-name { font-family:'Great Vibes',cursive; font-size:52px; color:var(--rose); margin-bottom:4px; display:flex; align-items:center; gap:10px; }
+.s-card:first-child .s-name { justify-content:flex-end; }
+.s-origin { font-family:'Cinzel',serif; font-size:9px; letter-spacing:5px; text-transform:uppercase; color:var(--gold); margin-bottom:18px; font-weight:600; }
+.s-text { font-size:17px; line-height:2; color:var(--rose-dark); font-style:italic; }
+.s-foot { grid-column:1/-1; border-top:1px solid var(--border); padding:36px 48px; text-align:center; background:rgba(249,220,220,.12); }
+.s-foot p { font-size:19px; line-height:2; color:var(--rose-dark); font-style:italic; font-weight:500; max-width:560px; margin:0 auto; }
+
+/* ── COUNTDOWN ── */
+#countdown { background:linear-gradient(135deg,var(--rose-deep),#8a2535); text-align:center; }
+#countdown .s-label { color:rgba(245,234,208,.7); }
+#countdown .s-title { color:#fef5e8; }
+#countdown .divider .line { background:linear-gradient(to right,transparent,rgba(212,168,64,.5),transparent); }
+#countdown .divider .gem { background:var(--gold-light); }
+.cd-row { display:flex; justify-content:center; align-items:flex-start; gap:44px; flex-wrap:wrap; }
+.cd-box { text-align:center; }
+.cd-num { font-family:'Playfair Display',serif; font-size:clamp(48px,8vw,84px); color:#fef5e8; font-weight:600; display:block; line-height:1; }
+.cd-lbl { font-family:'Cinzel',serif; font-size:9px; letter-spacing:4px; text-transform:uppercase; color:rgba(245,234,208,.55); margin-top:6px; font-weight:600; }
+.cd-dot { font-family:'Playfair Display',serif; font-size:60px; color:rgba(245,234,208,.18); padding-top:6px; }
+
+/* ── DETAILS ── */
+#details { background:linear-gradient(160deg,var(--cream),#fdf5f0); }
+.det-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); max-width:920px; margin:0 auto; border:1px solid var(--border); gap:1px; background:var(--border); }
+.det-card { background:var(--cream); padding:48px 32px; text-align:center; }
+.det-card:hover { background:#fff9f8; }
+.det-icon { display:flex; justify-content:center; margin-bottom:18px; }
+.det-card h3 { font-family:'Playfair Display',serif; font-size:21px; color:var(--rose-deep); margin-bottom:10px; font-style:italic; font-weight:600; }
+.det-time { font-family:'Playfair Display',serif; font-size:36px; color:var(--rose-dark); margin:10px 0 8px; font-weight:600; }
+.det-card p { font-size:15px; line-height:1.9; color:var(--rose-dark); font-style:italic; }
+.det-tag { display:inline-block; margin-top:14px; padding:5px 18px; border:1px solid var(--border); font-family:'Cinzel',serif; font-size:8px; letter-spacing:4px; text-transform:uppercase; color:var(--gold); font-weight:600; }
+
+/* ── MOROCCAN ARCH ── */
+#moroccan { background:#fdf5f5; border-top:1px solid var(--border); text-align:center; }
+.mor-center { max-width:440px; margin:0 auto; }
+
+/* ── GALLERY ── */
+#gallery { background:linear-gradient(180deg,#fdf5f5,var(--cream)); }
+.gal-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-width:920px; margin:0 auto; }
+.gal-item { border:1px solid var(--border); overflow:hidden; display:flex; align-items:center; justify-content:center; min-height:200px; transition:border-color .3s,transform .3s; }
+.gal-item:hover { border-color:rgba(200,80,106,.45); transform:scale(1.012); }
+.gal-item.wide { grid-column:span 2; }
+
+/* ── RSVP ── */
+#rsvp { background:linear-gradient(160deg,var(--cream),#fdf0f0); text-align:center; }
+.rsvp-sub { font-size:18px; font-style:italic; color:var(--rose-dark); margin-bottom:44px; max-width:460px; margin-left:auto; margin-right:auto; line-height:1.9; font-weight:500; }
+.rsvp-form { max-width:500px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+.rsvp-form input,.rsvp-form select,.rsvp-form textarea {
+  width:100%; padding:14px 20px;
+  border:1px solid #e8c0c0; background:#fff;
+  font-family:'Cormorant Garamond',serif; font-size:17px; color:var(--rose-deep);
+  outline:none; border-radius:0; -webkit-appearance:none; transition:border-color .3s;
+}
+.rsvp-form input::placeholder,.rsvp-form textarea::placeholder { color:rgba(106,21,48,0.4); }
+.rsvp-form select { color:rgba(106,21,48,0.55); }
+.rsvp-form select option { color:var(--rose-deep); }
+.rsvp-form input:focus,.rsvp-form select:focus,.rsvp-form textarea:focus { border-color:var(--rose); }
+.rsvp-form textarea { resize:vertical; min-height:90px; }
+.rsvp-btn { padding:16px; background:var(--rose-deep); border:none; font-family:'Cinzel',serif; font-size:10px; letter-spacing:5px; text-transform:uppercase; color:var(--gold-pale); cursor:pointer; transition:background .3s,transform .2s; margin-top:4px; font-weight:600; }
+.rsvp-btn:hover { background:var(--rose-dark); transform:translateY(-2px); }
+.rsvp-btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+.rsvp-ok { display:none; font-style:italic; font-size:19px; color:var(--rose-dark); padding:24px; border:1px solid var(--border); margin-top:10px; font-weight:500; }
+.rsvp-err { display:none; font-style:italic; font-size:16px; color:#a02020; padding:20px; border:1px solid #e0b0b0; margin-top:10px; }
+
+/* ── FOOTER ── */
+footer { background:var(--rose-deep); padding:64px 40px; text-align:center; }
+.foot-names { font-family:'Great Vibes',cursive; font-size:56px; color:var(--gold-pale); margin-bottom:14px; }
+.foot-date { font-family:'Cinzel',serif; font-size:9px; letter-spacing:6px; color:rgba(245,234,208,.45); margin-bottom:6px; font-weight:600; }
+.foot-tag { font-style:italic; font-size:17px; color:rgba(245,234,208,.55); }
+.foot-flags { display:flex; justify-content:center; gap:12px; margin-top:22px; align-items:center; }
+.foot-heart { color:rgba(245,234,208,.3); font-size:16px; }
+
+@media(max-width:700px){
+  nav{padding:12px 18px;}
+  .nav-links{ display:none; }
+  .burger{ display:flex; }
+  section{padding:64px 18px;}
+  .story-grid{grid-template-columns:1fr;}
+  .s-card:first-child{border-right:none;border-bottom:1px solid var(--border);text-align:left;}
+  .s-card:first-child .s-name{justify-content:flex-start;}
+  .gal-grid{grid-template-columns:1fr 1fr;}
+  .gal-item.wide{grid-column:span 2;}
+  .cd-row{gap:22px;} .cd-dot{display:none;}
+  .envelope-wrap{width:220px;height:152px;}
+  .flap{border-left-width:110px;border-right-width:110px;border-top-width:80px;}
+  .tri-bottom{border-left-width:110px;border-right-width:110px;border-bottom-width:76px;}
+  .tri-left{border-left-width:110px;border-top-width:76px;border-bottom-width:76px;}
+  .tri-right{border-right-width:110px;border-top-width:76px;border-bottom-width:76px;}
+}
+
+/* ── VENUE ── */
+#venue { background:linear-gradient(160deg,var(--cream),#fdf5f0); }
+.venue-wrap { max-width:920px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); border:1px solid var(--border); }
+.venue-card { background:var(--cream); padding:48px 40px; }
+.venue-card:hover { background:#fff9f8; }
+.venue-title { font-family:'Playfair Display',serif; font-size:20px; color:var(--rose-deep); font-style:italic; font-weight:600; margin-bottom:18px; }
+.venue-name { font-family:'Great Vibes',cursive; font-size:44px; color:var(--rose); margin-bottom:12px; line-height:1.1; }
+.venue-addr { font-size:15px; line-height:2; color:var(--rose-dark); font-style:italic; margin-bottom:22px; }
+.venue-code { display:inline-block; font-family:'Cinzel',serif; font-size:9px; letter-spacing:4px; color:var(--gold); border:1px solid var(--border); padding:6px 16px; margin-bottom:24px; font-weight:600; }
+.venue-map-btn { display:inline-flex; align-items:center; gap:8px; padding:13px 28px; background:var(--rose-deep); color:var(--gold-pale); font-family:'Cinzel',serif; font-size:9px; letter-spacing:4px; text-transform:uppercase; font-weight:600; text-decoration:none; border:none; cursor:pointer; transition:background .3s,transform .2s; }
+.venue-map-btn:hover { background:var(--rose-dark); transform:translateY(-2px); }
+.transport-intro { font-size:15px; line-height:1.9; color:var(--rose-dark); font-style:italic; margin-bottom:28px; }
+.transport-apps { display:flex; flex-direction:column; gap:14px; }
+.app-card { display:flex; align-items:center; gap:18px; padding:18px 22px; border:1px solid var(--border); background:#fff; transition:border-color .3s,transform .2s; cursor:pointer; text-decoration:none; }
+.app-card:hover { border-color:rgba(200,80,106,.4); transform:translateX(4px); }
+.app-icon { width:46px; height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:22px; }
+.app-info { flex:1; }
+.app-name { font-family:'Cinzel',serif; font-size:11px; letter-spacing:3px; font-weight:600; color:var(--rose-deep); margin-bottom:4px; }
+.app-desc { font-size:14px; font-style:italic; color:var(--rose-dark); line-height:1.6; }
+.app-arrow { font-size:18px; color:var(--gold); opacity:.6; }
+.venue-note { grid-column:1/-1; border-top:1px solid var(--border); padding:28px 40px; text-align:center; background:rgba(249,220,220,.1); }
+.venue-note p { font-size:16px; font-style:italic; color:var(--rose-dark); line-height:1.9; }
+
+@media(max-width:700px){
+  .venue-wrap { grid-template-columns:1fr; }
+  .venue-note { grid-column:1; }
+  .venue-card { padding:36px 24px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     ENVELOPE INTRO
+═══════════════════════════════════════ -->
+<div id="env-screen">
+  <!-- corner florals -->
+  <svg style="position:absolute;top:0;left:0;width:220px;height:220px;pointer-events:none" viewBox="0 0 220 220" fill="none">
+    <path d="M-5 215 Q40 130 90 60" stroke="#c8a07a" stroke-width="1.2" fill="none" opacity=".45"/>
+    <ellipse cx="48" cy="128" rx="20" ry="8" fill="#9ab88a" opacity=".5" transform="rotate(-30 48 128)"/>
+    <circle cx="90" cy="60" r="26" fill="#f5c0c8" opacity=".5"/><circle cx="90" cy="60" r="17" fill="#e090a4" opacity=".55"/><circle cx="90" cy="60" r="9" fill="#d07890" opacity=".65"/>
+    <circle cx="50" cy="105" r="16" fill="#f0c8b0" opacity=".45"/><circle cx="50" cy="105" r="9" fill="#d89880" opacity=".5"/>
+  </svg>
+  <svg style="position:absolute;top:0;right:0;width:220px;height:220px;pointer-events:none;transform:scaleX(-1)" viewBox="0 0 220 220" fill="none">
+    <path d="M-5 215 Q40 130 90 60" stroke="#c8a07a" stroke-width="1.2" fill="none" opacity=".45"/>
+    <ellipse cx="48" cy="128" rx="20" ry="8" fill="#9ab88a" opacity=".5" transform="rotate(-30 48 128)"/>
+    <circle cx="90" cy="60" r="26" fill="#f5c0c8" opacity=".5"/><circle cx="90" cy="60" r="17" fill="#e090a4" opacity=".55"/><circle cx="90" cy="60" r="9" fill="#d07890" opacity=".65"/>
+  </svg>
+  <svg style="position:absolute;bottom:0;left:0;width:220px;height:220px;pointer-events:none;transform:scaleY(-1)" viewBox="0 0 220 220" fill="none">
+    <path d="M-5 215 Q40 130 90 60" stroke="#c8a07a" stroke-width="1.1" fill="none" opacity=".35"/>
+    <circle cx="90" cy="60" r="22" fill="#f5c0c8" opacity=".4"/><circle cx="90" cy="60" r="13" fill="#e090a4" opacity=".45"/>
+  </svg>
+  <svg style="position:absolute;bottom:0;right:0;width:220px;height:220px;pointer-events:none;transform:scale(-1,-1)" viewBox="0 0 220 220" fill="none">
+    <path d="M-5 215 Q40 130 90 60" stroke="#c8a07a" stroke-width="1.1" fill="none" opacity=".35"/>
+    <circle cx="90" cy="60" r="22" fill="#f5c0c8" opacity=".4"/><circle cx="90" cy="60" r="13" fill="#e090a4" opacity=".45"/>
+  </svg>
+
+  <p class="env-pretitle">نتشرف بدعوتكم</p>
+  <h1 class="env-names">Hind &amp; Ahmed</h1>
+
+  <div class="envelope-wrap" id="envelope-wrap">
+    <div class="env-body">
+      <div class="tri-bottom"></div>
+      <div class="tri-left"></div>
+      <div class="tri-right"></div>
+    </div>
+    <div class="flap" id="env-flap"></div>
+    <div class="seal"><span>H&amp;A</span></div>
+  </div>
+
+  <p class="env-hint">✦ انقر على الظرف لفتح دعوتك ✦</p>
+</div>
+
+<!-- ═══════════════════════════════════════
+     NAV
+═══════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo">ه & أ</div>
+  <ul class="nav-links">
+    <li><a href="#story">قصتنا</a></li>
+    <li><a href="#countdown">العد التنازلي</a></li>
+    <li><a href="#details">التفاصيل</a></li>
+    <li><a href="#moroccan">الاستقبال</a></li>
+    <li><a href="#venue">المكان</a></li>
+    <li><a href="#gallery">المعرض</a></li>
+    <li><a href="#rsvp">تأكيد الحضور</a></li>
+  </ul>
+  <button class="burger" id="burger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile full-screen menu -->
+<div class="nav-mobile" id="nav-mobile">
+  <div class="nav-mobile-close" onclick="toggleMenu()">×</div>
+  <a href="#story" onclick="toggleMenu()">قصتنا</a>
+  <a href="#countdown" onclick="toggleMenu()">العد التنازلي</a>
+  <a href="#details" onclick="toggleMenu()">التفاصيل</a>
+  <a href="#moroccan" onclick="toggleMenu()">الاستقبال</a>
+  <a href="#venue" onclick="toggleMenu()">المكان</a>
+  <a href="#gallery" onclick="toggleMenu()">المعرض</a>
+  <a href="#rsvp" onclick="toggleMenu()">تأكيد الحضور</a>
+</div>
+
+<!-- ═══════════════════════════════════════
+     HERO
+═══════════════════════════════════════ -->
+<section id="hero">
+  <div id="petals"></div>
+
+  <!-- corner florals TL -->
+  <svg style="position:absolute;top:0;left:0;width:300px;pointer-events:none;z-index:1" viewBox="0 0 300 300" fill="none">
+    <path d="M-8 295 Q50 170 120 75" stroke="#c8a07a" stroke-width="1.3" fill="none" opacity=".45"/>
+    <path d="M-8 295 Q25 200 85 150" stroke="#c8a07a" stroke-width=".8" fill="none" opacity=".3"/>
+    <ellipse cx="62" cy="178" rx="24" ry="9" fill="#9ab88a" opacity=".5" transform="rotate(-30 62 178)"/>
+    <ellipse cx="100" cy="132" rx="20" ry="8" fill="#b8d4a0" opacity=".45" transform="rotate(-50 100 132)"/>
+    <circle cx="120" cy="75" r="32" fill="#f5c0c8" opacity=".5"/><circle cx="120" cy="75" r="21" fill="#eeaab8" opacity=".55"/><circle cx="120" cy="75" r="13" fill="#e090a4" opacity=".65"/><circle cx="120" cy="75" r="6" fill="#d07890" opacity=".75"/>
+    <circle cx="82" cy="130" r="20" fill="#f0c8b0" opacity=".45"/><circle cx="82" cy="130" r="12" fill="#e8b098" opacity=".5"/>
+  </svg>
+  <svg style="position:absolute;top:0;right:0;width:300px;pointer-events:none;z-index:1;transform:scaleX(-1)" viewBox="0 0 300 300" fill="none">
+    <path d="M-8 295 Q50 170 120 75" stroke="#c8a07a" stroke-width="1.3" fill="none" opacity=".45"/>
+    <path d="M-8 295 Q25 200 85 150" stroke="#c8a07a" stroke-width=".8" fill="none" opacity=".3"/>
+    <ellipse cx="62" cy="178" rx="24" ry="9" fill="#9ab88a" opacity=".5" transform="rotate(-30 62 178)"/>
+    <circle cx="120" cy="75" r="32" fill="#f5c0c8" opacity=".5"/><circle cx="120" cy="75" r="21" fill="#eeaab8" opacity=".55"/><circle cx="120" cy="75" r="13" fill="#e090a4" opacity=".65"/>
+    <circle cx="82" cy="130" r="20" fill="#f0c8b0" opacity=".45"/><circle cx="82" cy="130" r="12" fill="#e8b098" opacity=".5"/>
+  </svg>
+
+  <div class="hero-inner">
+    <p class="hero-pre">مع عائلتيهما الكريمتين</p>
+    <div class="hero-names">
+      <div style="display:flex;align-items:center;gap:12px">
+        <svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="#C1272D"/><polygon points="15,3.5 16.4,8 21,8 17.4,10.6 18.8,15 15,12.5 11.2,15 12.6,10.6 9,8 13.6,8" fill="none" stroke="#006233" stroke-width=".8"/></svg>
+        <span class="hero-name">Hind</span>
+      </div>
+      <span class="hero-amp">&amp;</span>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="hero-name">Ahmed</span>
+        <svg class="flag" viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#CE1126"/><rect y="6.67" width="30" height="6.66" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#000"/><g transform="translate(11,7) scale(.48)"><rect width="11" height="6.5" rx="1" fill="#C09300"/><rect x="1" y="-3.5" width="3.5" height="4.5" rx="1" fill="#C09300"/><rect x="6.5" y="-3.5" width="3.5" height="4.5" rx="1" fill="#C09300"/><rect x="3.5" y="2.5" width="4" height="5.5" fill="#C09300"/><rect x="2" y="6" width="7" height="1.8" rx=".5" fill="#C09300"/></g></svg>
+      </div>
+    </div>
+    <p class="hero-date">28 · Juin · 2026</p>
+    <div class="divider" style="margin-bottom:20px"><div class="line"></div><div class="gem"></div><div class="line"></div></div>
+    <p class="hero-tagline">قلبان، ثقافتان، وعمر واحد</p>
+    <p class="scroll-hint">↓ &nbsp; مرر للاستكشاف</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     OUR STORY
+═══════════════════════════════════════ -->
+<section id="story">
+  <p class="s-label reveal">قصة حبنا</p>
+  <h2 class="s-title reveal">حين التقى العالمان</h2>
+  <div class="divider reveal"><div class="line"></div><div class="gem"></div><div class="line"></div></div>
+  <div class="story-grid reveal">
+    <div class="s-card">
+      <div class="s-name">
+        <span>Hind</span>
+        <svg width="26" height="18" viewBox="0 0 26 18" style="border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.12)"><rect width="26" height="18" fill="#C1272D"/><polygon points="13,3 14.3,7.5 19,7.5 15.4,10 16.7,14.5 13,12 9.3,14.5 10.6,10 7,7.5 11.7,7.5" fill="none" stroke="#006233" stroke-width=".7"/></svg>
+      </div>
+      <p class="s-origin">من المملكة المغربية 🌙</p>
+      <p class="s-text">وُلدت تحت مآذن المغرب الذهبية وعبق زهر الليمون، تحمل هند شاعرية وطنها في كل ابتسامة — دفء وأناقة وقلب بهي كحدائق مراكش.</p>
+    </div>
+    <div class="s-card">
+      <div class="s-name">
+        <span>Ahmed</span>
+        <svg width="26" height="18" viewBox="0 0 26 18" style="border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.12)"><rect width="26" height="6" fill="#CE1126"/><rect y="6" width="26" height="6" fill="#fff"/><rect y="12" width="26" height="6" fill="#000"/><g transform="translate(9.5,6.5) scale(.45)"><rect width="11" height="6.5" rx="1" fill="#C09300"/><rect x="1" y="-3.5" width="3.5" height="4.5" rx="1" fill="#C09300"/><rect x="6.5" y="-3.5" width="3.5" height="4.5" rx="1" fill="#C09300"/><rect x="3.5" y="2.5" width="4" height="5.5" fill="#C09300"/><rect x="2" y="6" width="7" height="1.8" rx=".5" fill="#C09300"/></g></svg>
+      </div>
+      <p class="s-origin">من أرض الفراعنة ☀️</p>
+      <p class="s-text">من أرض النيل العريقة، يحمل أحمد روحاً راسخة كالأهرامات — كريم، وفيّ، وقلبه عميق كسماء مصر عند الغسق.</p>
+    </div>
+    <div class="s-foot">
+      <p>كتب القدر اسميهما في جملة واحدة. إرثان عريقان، نسجهما الحب في لوحة أجمل مما كان يتخيله أيٌّ منهما وحده.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     COUNTDOWN
+═══════════════════════════════════════ -->
+<section id="countdown">
+  <p class="s-label reveal">اليوم يقترب</p>
+  <h2 class="s-title reveal">العد التنازلي نحو الأبد</h2>
+  <div class="divider reveal"><div class="line"></div><div class="gem"></div><div class="line"></div></div>
+  <div class="cd-row reveal">
+    <div class="cd-box"><span class="cd-num" id="cd-d">—</span><div class="cd-lbl">أيام</div></div>
+    <div class="cd-dot">·</div>
+    <div class="cd-box"><span class="cd-num" id="cd-h">—</span><div class="cd-lbl">ساعات</div></div>
+    <div class="cd-dot">·</div>
+    <div class="cd-box"><span class="cd-num" id="cd-m">—</span><div class="cd-lbl">دقائق</div></div>
+    <div class="cd-dot">·</div>
+    <div class="cd-box"><span class="cd-num" id="cd-s">—</span><div class="cd-lbl">ثواني</div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     DETAILS
+═══════════════════════════════════════ -->
+<section id="details">
+  <p class="s-label reveal">البرنامج</p>
+  <h2 class="s-title reveal">أمسية من الزهور والحب</h2>
+  <div class="divider reveal"><div class="line"></div><div class="gem"></div><div class="line"></div></div>
+  <div class="det-grid">
+    <div class="det-card reveal">
+      <div class="det-icon">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="16" stroke="#d4788a" stroke-width=".7" fill="none" opacity=".4"/><circle cx="24" cy="24" r="9" fill="#f5c0c8" opacity=".5"/><circle cx="24" cy="24" r="5" fill="#e090a4" opacity=".6"/><path d="M24 8 Q27 14 24 16 Q21 14 24 8Z" fill="#9ab88a" opacity=".6"/><path d="M40 24 Q34 27 32 24 Q34 21 40 24Z" fill="#9ab88a" opacity=".6"/><path d="M24 40 Q21 34 24 32 Q27 34 24 40Z" fill="#9ab88a" opacity=".6"/><path d="M8 24 Q14 21 16 24 Q14 27 8 24Z" fill="#9ab88a" opacity=".6"/></svg>
+      </div>
+      <h3>حفل الزواج</h3>
+      <div class="det-time">6:00 PM</div>
+      <p>تتبادل هند وأحمد عهود الزواج محاطَين بأحبائهما وجمال الزهور الطازجة.</p>
+      <div class="det-tag">28 Juin 2026</div>
+    </div>
+    <div class="det-card reveal" style="transition-delay:.12s">
+      <div class="det-icon">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><line x1="24" y1="2" x2="24" y2="10" stroke="#c9973a" stroke-width=".8" opacity=".6"/><ellipse cx="24" cy="12" rx="8" ry="3.5" stroke="#c9973a" stroke-width=".7" fill="none" opacity=".5"/><path d="M13 16 Q9 27 11 36 Q17 44 24 46 Q31 44 37 36 Q39 27 35 16Z" stroke="#c9973a" stroke-width=".8" fill="rgba(201,151,58,.06)" opacity=".7"/></svg>
+      </div>
+      <h3>الاستقبال المغربي</h3>
+      <div class="det-time">٧:٣٠ مساءً</div>
+      <p>أمسية مغربية ساحرة — فوانيس متوهجة، موسيقى تتدفق، وورود في كل مكان.</p>
+      <div class="det-tag">28 Juin 2026</div>
+    </div>
+    <div class="det-card reveal" style="transition-delay:.24s">
+      <div class="det-icon">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M15 46 L17 19 Q19 13 24 11 Q29 13 31 19 L33 46Z" stroke="#d4788a" stroke-width=".8" fill="rgba(212,120,138,.06)" opacity=".7"/><circle cx="24" cy="9" r="5" stroke="#d4788a" stroke-width=".7" fill="rgba(212,120,138,.12)" opacity=".6"/></svg>
+      </div>
+      <h3>كود اللباس</h3>
+      <div class="det-time" style="font-size:19px;letter-spacing:0">أناقة رسمية</div>
+      <p>الأزياء التقليدية والفساتين الأنيقة والطبعات الزهرية مرحب بها جميعاً.</p>
+      <div class="det-tag">رسمي · تقليدي</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     MOROCCAN RECEPTION
+═══════════════════════════════════════ -->
+<section id="moroccan">
+  <p class="s-label reveal">الاستقبال</p>
+  <h2 class="s-title reveal">ليلة مغربية لا تُنسى</h2>
+  <div class="divider reveal"><div class="line"></div><div class="gem"></div><div class="line"></div></div>
+  <div class="mor-center reveal">
+    <svg width="100%" viewBox="0 0 400 480" fill="none">
+      <path d="M60 480 L60 220 Q60 50 200 50 Q340 50 340 220 L340 480" stroke="#c9973a" stroke-width=".9" fill="none" opacity=".4"/>
+      <path d="M80 480 L80 228 Q80 80 200 80 Q320 80 320 228 L320 480" stroke="#d4788a" stroke-width=".6" fill="rgba(212,120,138,.03)" opacity=".4"/>
+      <g transform="translate(200,50)" opacity=".4"><circle cx="0" cy="0" r="22" stroke="#c9973a" stroke-width=".5" fill="none"/><polygon points="0,-22 6,-6 22,0 6,6 0,22 -6,6 -22,0 -6,-6" stroke="#c9973a" stroke-width=".5" fill="none"/></g>
+      <path d="M60 220 Q18 280 28 348" stroke="#c8a07a" stroke-width="1" fill="none" opacity=".38"/>
+      <ellipse cx="36" cy="268" rx="16" ry="7" fill="#9ab88a" opacity=".5" transform="rotate(-25 36 268)"/>
+      <circle cx="22" cy="238" r="18" fill="#f5c0c8" opacity=".45"/><circle cx="22" cy="238" r="11" fill="#e090a4" opacity=".5"/><circle cx="22" cy="238" r="6" fill="#d07890" opacity=".6"/>
+      <circle cx="40" cy="308" r="13" fill="#f0c8b0" opacity=".4"/><circle cx="40" cy="308" r="7" fill="#d89880" opacity=".48"/>
+      <path d="M340 220 Q382 280 372 348" stroke="#c8a07a" stroke-width="1" fill="none" opacity=".38"/>
+      <ellipse cx="364" cy="268" rx="16" ry="7" fill="#9ab88a" opacity=".5" transform="rotate(25 364 268)"/>
+      <circle cx="378" cy="238" r="18" fill="#f5c0c8" opacity=".45"/><circle cx="378" cy="238" r="11" fill="#e090a4" opacity=".5"/><circle cx="378" cy="238" r="6" fill="#d07890" opacity=".6"/>
+      <circle cx="360" cy="308" r="13" fill="#f0c8b0" opacity=".4"/><circle cx="360" cy="308" r="7" fill="#d89880" opacity=".48"/>
+      <path d="M120 58 Q200 8 280 58" stroke="#c8a07a" stroke-width="1" fill="none" opacity=".38"/>
+      <circle cx="200" cy="16" r="20" fill="#f5c0c8" opacity=".5"/><circle cx="200" cy="16" r="12" fill="#e090a4" opacity=".55"/><circle cx="200" cy="16" r="7" fill="#d07890" opacity=".65"/>
+      <ellipse cx="155" cy="42" rx="14" ry="6" fill="#b8d4a0" opacity=".45" transform="rotate(-12 155 42)"/>
+      <ellipse cx="245" cy="42" rx="14" ry="6" fill="#b8d4a0" opacity=".45" transform="rotate(12 245 42)"/>
+      <g transform="translate(200,205)" opacity=".45"><line x1="0" y1="-55" x2="0" y2="-43" stroke="#c9973a" stroke-width=".7"/><ellipse cx="0" cy="-40" rx="9" ry="3.5" stroke="#c9973a" stroke-width=".6" fill="none"/><path d="M-12 -36 Q-16 -10 -12 12 Q-6 22 0 24 Q6 22 12 12 Q16 -10 12 -36Z" stroke="#c9973a" stroke-width=".7" fill="rgba(201,151,58,.07)"/><ellipse cx="0" cy="-10" rx="5.5" ry="8" fill="rgba(212,120,138,.12)"/></g>
+      <text x="200" y="295" text-anchor="middle" font-family="'Great Vibes', cursive" font-size="38" fill="#9a2d45" opacity=".7">٧:٣٠ مساءً</text>
+      <text x="200" y="332" text-anchor="middle" font-family="'Cinzel', serif" font-size="9" fill="rgba(184,134,26,.55)" letter-spacing="5">الاستقبال المغربي</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     GALLERY
+═══════════════════════════════════════ -->
+
+<!-- ═══════════════════════════════════════
+     VENUE & GETTING THERE
+═══════════════════════════════════════ -->
+<section id="venue">
+  <p class="s-label reveal">موقعنا</p>
+  <h2 class="s-title reveal">المكان وكيفية الوصول</h2>
+  <div class="divider reveal"><div class="line"></div><div class="gem"></div><div class="line"></div></div>
+  <div class="venue-wrap">
+
+    <!-- Location card -->
+    <div class="venue-card reveal">
+      <p class="venue-title">حيث تحدث المعجزة</p>
+      <div class="venue-name">Palais KZY</div>
+      <p class="venue-addr">
+        الدار البيضاء ٩٠٠٠٠<br>
+        المغرب<br>
+        📍 F7G3+6W بوسكورة، المغرب
+      </p>
+      <div class="venue-code">F7G3+6W BOUSKOURA</div>
+      <br>
+      <a class="venue-map-btn" href="https://maps.app.goo.gl/eM4kP4rdAs2AJS7v7" target="_blank">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Open in Google Maps
+      </a>
+      <br><br>
+      <a class="venue-map-btn" style="background:rgba(106,21,48,.6)" href="https://maps.app.goo.gl/eM4kP4rdAs2AJS7v7" target="_blank">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Open in Waze
+      </a>
+      <div style="margin-top:24px;border:1px solid var(--border);overflow:hidden;border-radius:2px;">
+        <iframe
+          src="https://www.google.com/maps?q=Palais+KZY+Bouskoura+Casablanca&output=embed"
+          width="100%" height="220" style="border:0;display:block;" allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+    </div>
+
+    <!-- Transport card -->
+    <div class="venue-card reveal" style="transition-delay:.15s">
+      <p class="venue-title">كيفية الوصول</p>
+      <p class="transport-intro">
+        لا تملك سيارة؟ لا مشكلة — احجز رحلتك عبر إحدى هذه التطبيقات المتاحة في الدار البيضاء وصِل بأناقة. 🌸
+      </p>
+      <div class="transport-apps">
+        <a class="app-card" href="https://indrive.com" target="_blank">
+          <div class="app-icon" style="background:linear-gradient(135deg,#1a1a2e,#16213e)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#00d4aa" opacity=".9"/><path d="M8 12 L12 8 L16 12 L12 16 Z" fill="white"/></svg>
+          </div>
+          <div class="app-info">
+            <div class="app-name">inDrive</div>
+            <div class="app-desc">تفاوض على الأجر مباشرة — رحلات موثوقة في الدار البيضاء</div>
+          </div>
+          <div class="app-arrow">→</div>
+        </a>
+        <a class="app-card" href="https://yango.com" target="_blank">
+          <div class="app-icon" style="background:linear-gradient(135deg,#ff3333,#cc0000)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#ff3333"/><text x="12" y="17" text-anchor="middle" font-size="13" font-weight="bold" fill="white" font-family="Arial">Y</text></svg>
+          </div>
+          <div class="app-info">
+            <div class="app-name">Yango</div>
+            <div class="app-desc">رحلات سريعة وموثوقة — اضغط وسيصل سائقك</div>
+          </div>
+          <div class="app-arrow">→</div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom note -->
+    <div class="venue-note">
+      <p>💌 &nbsp; إذا احتجت أي مساعدة للوصول إلى المكان أو ترتيب المواصلات، لا تتردد في التواصل معنا. نريد لكل ضيف أن يصل بكل راحة ويشعر بحبنا منذ اللحظة الأولى. &nbsp; 🌸</p>
+    </div>
+
+  </div>
+</section>
+
+<section id="gallery">
+  <p class="s-label reveal">شعر بصري</p>
+  <h2 class="s-title reveal">أزهار ولحظات جميلة</h2>
+  <div class="divider reveal"><div class="line"></div><div class="gem"></div><div class="line"></div></div>
+  <div class="gal-grid reveal">
+
+    <!-- Wide: Names card -->
+    <div class="gal-item wide" style="background:#fdf0f0;min-height:280px">
+      <svg width="100%" height="260" viewBox="0 0 560 260" fill="none">
+        <rect width="560" height="260" fill="#fdf0f0"/>
+        <path d="M0 260 Q140 110 280 56 Q420 110 560 260" stroke="#c8a07a" stroke-width="1" fill="none" opacity=".28"/>
+        <circle cx="280" cy="56" r="38" fill="#f5c0c8" opacity=".5"/><circle cx="280" cy="56" r="25" fill="#eeaab8" opacity=".55"/><circle cx="280" cy="56" r="15" fill="#e090a4" opacity=".65"/><circle cx="280" cy="56" r="7" fill="#d07890" opacity=".75"/>
+        <circle cx="155" cy="95" r="25" fill="#f0c8b0" opacity=".44"/><circle cx="155" cy="95" r="15" fill="#e8b098" opacity=".5"/><circle cx="155" cy="95" r="8" fill="#d89880" opacity=".6"/>
+        <circle cx="405" cy="95" r="25" fill="#f0c8b0" opacity=".44"/><circle cx="405" cy="95" r="15" fill="#e8b098" opacity=".5"/><circle cx="405" cy="95" r="8" fill="#d89880" opacity=".6"/>
+        <ellipse cx="210" cy="105" rx="18" ry="7" fill="#9ab88a" opacity=".48" transform="rotate(-20 210 105)"/>
+        <ellipse cx="350" cy="105" rx="18" ry="7" fill="#9ab88a" opacity=".48" transform="rotate(20 350 105)"/>
+        <text x="280" y="174" text-anchor="middle" font-family="'Great Vibes', cursive" font-size="58" fill="#6a1530" opacity=".85">Hind &amp; Ahmed</text>
+        <text x="280" y="208" text-anchor="middle" font-family="'Cinzel', serif" font-size="10" fill="rgba(184,134,26,.6)" letter-spacing="8">28 · JUIN · 2026</text>
+        <text x="280" y="234" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-style="italic" font-size="15" fill="rgba(154,45,69,.55)">قلبان، ثقافتان، وعمر واحد</text>
+      </svg>
+    </div>
+
+    <!-- Morocco: Mosquée Hassan II Casablanca -->
+    <div class="gal-item" style="background:linear-gradient(160deg,#fdf5f0,#fdf0f0);min-height:220px">
+      <svg width="100%" height="210" viewBox="0 0 240 210" fill="none">
+        <defs>
+          <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fdf0f0"/><stop offset="100%" stop-color="#f5dcc8"/></linearGradient>
+          <linearGradient id="wall1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f0d8b0"/><stop offset="100%" stop-color="#d4b870"/></linearGradient>
+          <linearGradient id="gold1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8c87a"/><stop offset="100%" stop-color="#c9973a"/></linearGradient>
+        </defs>
+        <rect width="240" height="210" fill="url(#sky1)"/>
+        <!-- Sea -->
+        <rect x="0" y="168" width="240" height="42" fill="#c8dce8" opacity=".35"/>
+        <path d="M0 172 Q30 168 60 172 Q90 176 120 172 Q150 168 180 172 Q210 176 240 172" stroke="#a8c8d8" stroke-width=".9" fill="none" opacity=".5"/>
+        <path d="M0 183 Q40 179 80 183 Q120 187 160 183 Q200 179 240 183" stroke="#a8c8d8" stroke-width=".6" fill="none" opacity=".35"/>
+        <!-- Ground -->
+        <rect x="0" y="160" width="240" height="10" fill="#e8d0a0" opacity=".55"/>
+        <rect x="0" y="160" width="240" height="1.5" fill="#c9973a" opacity=".4"/>
+        <!-- Main hall -->
+        <rect x="26" y="108" width="188" height="54" fill="url(#wall1)" opacity=".82"/>
+        <!-- Green roof -->
+        <rect x="26" y="100" width="188" height="10" fill="#7a9a6a" opacity=".62"/>
+        <rect x="26" y="100" width="188" height="2" fill="#c9973a" opacity=".5"/>
+        <!-- Arched windows -->
+        <path d="M40 162 L40 132 Q47 120 54 132 L54 162Z" fill="#fdf0f0" opacity=".7"/>
+        <path d="M61 162 L61 132 Q68 120 75 132 L75 162Z" fill="#fdf0f0" opacity=".7"/>
+        <path d="M82 162 L82 132 Q89 120 96 132 L96 162Z" fill="#fdf0f0" opacity=".7"/>
+        <path d="M103 162 L103 132 Q110 120 117 132 L117 162Z" fill="#fdf0f0" opacity=".7"/>
+        <path d="M124 162 L124 132 Q131 120 138 132 L138 162Z" fill="#fdf0f0" opacity=".7"/>
+        <path d="M145 162 L145 132 Q152 120 159 132 L159 162Z" fill="#fdf0f0" opacity=".7"/>
+        <path d="M166 162 L166 132 Q173 120 180 132 L180 162Z" fill="#fdf0f0" opacity=".7"/>
+        <!-- Side wings -->
+        <rect x="6" y="126" width="22" height="36" fill="url(#wall1)" opacity=".65"/>
+        <rect x="212" y="126" width="22" height="36" fill="url(#wall1)" opacity=".65"/>
+        <rect x="6" y="120" width="22" height="8" fill="#7a9a6a" opacity=".5"/>
+        <rect x="212" y="120" width="22" height="8" fill="#7a9a6a" opacity=".5"/>
+        <!-- MINARET -->
+        <rect x="107" y="12" width="26" height="90" fill="url(#wall1)" opacity=".92"/>
+        <rect x="107" y="16" width="26" height="11" fill="none" stroke="#c9973a" stroke-width=".55" opacity=".5"/>
+        <rect x="107" y="31" width="26" height="11" fill="none" stroke="#c9973a" stroke-width=".55" opacity=".5"/>
+        <rect x="107" y="46" width="26" height="11" fill="none" stroke="#c9973a" stroke-width=".55" opacity=".5"/>
+        <rect x="107" y="61" width="26" height="11" fill="none" stroke="#c9973a" stroke-width=".55" opacity=".5"/>
+        <rect x="107" y="76" width="26" height="11" fill="none" stroke="#c9973a" stroke-width=".55" opacity=".5"/>
+        <line x1="107" y1="16" x2="133" y2="27" stroke="#d4788a" stroke-width=".4" opacity=".28"/>
+        <line x1="133" y1="16" x2="107" y2="27" stroke="#d4788a" stroke-width=".4" opacity=".28"/>
+        <line x1="107" y1="31" x2="133" y2="42" stroke="#d4788a" stroke-width=".4" opacity=".28"/>
+        <line x1="133" y1="31" x2="107" y2="42" stroke="#d4788a" stroke-width=".4" opacity=".28"/>
+        <line x1="107" y1="46" x2="133" y2="57" stroke="#d4788a" stroke-width=".4" opacity=".28"/>
+        <line x1="133" y1="46" x2="107" y2="57" stroke="#d4788a" stroke-width=".4" opacity=".28"/>
+        <!-- Minaret windows -->
+        <path d="M114 23 Q120 17 126 23 L126 27 L114 27Z" fill="#fdf0f0" opacity=".65"/>
+        <path d="M114 38 Q120 32 126 38 L126 42 L114 42Z" fill="#fdf0f0" opacity=".65"/>
+        <path d="M114 53 Q120 47 126 53 L126 57 L114 57Z" fill="#fdf0f0" opacity=".65"/>
+        <path d="M114 68 Q120 62 126 68 L126 72 L114 72Z" fill="#fdf0f0" opacity=".65"/>
+        <!-- Green roof + gold cap -->
+        <rect x="105" y="88" width="30" height="8" fill="#7a9a6a" opacity=".7"/>
+        <rect x="103" y="85" width="34" height="5" fill="#c9973a" opacity=".55"/>
+        <rect x="109" y="4" width="22" height="10" fill="url(#gold1)" opacity=".85"/>
+        <rect x="113" y="1" width="14" height="5" fill="url(#gold1)" opacity=".8"/>
+        <path d="M117 0 Q120 -5 123 0 Q120 -1 117 0Z" fill="#c9973a" opacity=".9"/>
+        <circle cx="124" cy="-1" r="1.5" fill="#c9973a" opacity=".7"/>
+        <!-- Crescent in sky -->
+        <path d="M44 30 Q48 22 56 24 Q50 27 49 34 Q53 41 62 39 Q55 47 47 42 Q40 37 44 30Z" fill="#d4788a" opacity=".38"/>
+        <circle cx="65" cy="22" r="1.8" fill="#c9973a" opacity=".4"/>
+        <!-- Rose -->
+        <circle cx="50" cy="141" r="8" fill="#f5c0c8" opacity=".52"/><circle cx="50" cy="141" r="5" fill="#e090a4" opacity=".56"/><circle cx="50" cy="141" r="2.5" fill="#d07890" opacity=".66"/>
+        <ellipse cx="60" cy="147" rx="6" ry="2" fill="#9ab88a" opacity=".4" transform="rotate(20 60 147)"/>
+        <text x="120" y="190" text-anchor="middle" font-family="'Great Vibes', cursive" font-size="18" fill="#6a1530" opacity=".85">Hind</text>
+        <text x="120" y="205" text-anchor="middle" font-family="'Cinzel', serif" font-size="5.8" fill="rgba(184,134,26,.65)" letter-spacing="2">🇲🇦 MOSQUÉE HASSAN II · CASABLANCA</text>
+      </svg>
+    </div>
+
+    <!-- Egypt: Pyramids of Giza -->
+    <div class="gal-item" style="background:linear-gradient(180deg,#fdf0f0 0%,#f5dcc8 100%);min-height:220px">
+      <svg width="100%" height="210" viewBox="0 0 240 210" fill="none">
+        <defs>
+          <linearGradient id="egySky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fdf0f0"/>
+            <stop offset="100%" stop-color="#f5dcc8"/>
+          </linearGradient>
+          <linearGradient id="pyr1" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#e8c87a"/>
+            <stop offset="50%" stop-color="#f0d898"/>
+            <stop offset="100%" stop-color="#c9973a"/>
+          </linearGradient>
+          <linearGradient id="pyr2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#d4b870"/>
+            <stop offset="50%" stop-color="#e8c87a"/>
+            <stop offset="100%" stop-color="#b8982a"/>
+          </linearGradient>
+          <linearGradient id="pyr3" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#c9973a"/>
+            <stop offset="50%" stop-color="#ddb060"/>
+            <stop offset="100%" stop-color="#a87828"/>
+          </linearGradient>
+          <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e8d0a0"/>
+            <stop offset="100%" stop-color="#d4b870"/>
+          </linearGradient>
+          <linearGradient id="nile" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c8dce8"/>
+            <stop offset="100%" stop-color="#a8c4d8"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Sky -->
+        <rect width="240" height="210" fill="url(#egySky)"/>
+
+        <!-- Sun glow -->
+        <circle cx="190" cy="38" r="22" fill="#f5d080" opacity=".28"/>
+        <circle cx="190" cy="38" r="14" fill="#f5d080" opacity=".35"/>
+        <circle cx="190" cy="38" r="8"  fill="#e8c060" opacity=".55"/>
+
+        <!-- Nile river hint -->
+        <ellipse cx="120" cy="175" rx="110" ry="8" fill="url(#nile)" opacity=".35"/>
+
+        <!-- Sand ground -->
+        <path d="M0 155 Q60 148 120 152 Q180 156 240 150 L240 210 L0 210 Z" fill="url(#sand)" opacity=".7"/>
+
+        <!-- Sand dunes -->
+        <ellipse cx="30"  cy="158" rx="38" ry="9" fill="#dfc090" opacity=".5"/>
+        <ellipse cx="210" cy="154" rx="36" ry="8" fill="#dfc090" opacity=".45"/>
+
+        <!-- PYRAMID 1 — largest, center-left (Khufu) -->
+        <polygon points="120,42 55,155 185,155" fill="url(#pyr1)" opacity=".92"/>
+        <!-- shadow side -->
+        <polygon points="120,42 120,155 185,155" fill="#c9973a" opacity=".3"/>
+        <!-- stone lines -->
+        <line x1="64"  y1="145" x2="176" y2="145" stroke="#c9973a" stroke-width=".5" opacity=".35"/>
+        <line x1="72"  y1="135" x2="168" y2="135" stroke="#c9973a" stroke-width=".5" opacity=".35"/>
+        <line x1="82"  y1="125" x2="158" y2="125" stroke="#c9973a" stroke-width=".5" opacity=".35"/>
+        <line x1="92"  y1="115" x2="148" y2="115" stroke="#c9973a" stroke-width=".5" opacity=".3"/>
+        <line x1="101" y1="105" x2="139" y2="105" stroke="#c9973a" stroke-width=".4" opacity=".25"/>
+        <line x1="109" y1="95"  x2="131" y2="95"  stroke="#c9973a" stroke-width=".4" opacity=".2"/>
+        <!-- gold capstone -->
+        <polygon points="120,42 116,52 124,52" fill="#e8c87a" opacity=".95"/>
+        <polygon points="120,42 120,52 124,52" fill="#c9973a" opacity=".5"/>
+
+        <!-- PYRAMID 2 — smaller, right (Khafre) -->
+        <polygon points="188,72 148,155 228,155" fill="url(#pyr2)" opacity=".85"/>
+        <polygon points="188,72 188,155 228,155" fill="#b8902a" opacity=".28"/>
+        <line x1="153" y1="147" x2="223" y2="147" stroke="#c9973a" stroke-width=".4" opacity=".3"/>
+        <line x1="158" y1="139" x2="218" y2="139" stroke="#c9973a" stroke-width=".4" opacity=".3"/>
+        <line x1="164" y1="131" x2="212" y2="131" stroke="#c9973a" stroke-width=".4" opacity=".25"/>
+        <line x1="170" y1="123" x2="206" y2="123" stroke="#c9973a" stroke-width=".4" opacity=".2"/>
+        <polygon points="188,72 185,80 191,80" fill="#e8c87a" opacity=".9"/>
+
+        <!-- PYRAMID 3 — smallest, far left (Menkaure) -->
+        <polygon points="46,100 18,155 74,155" fill="url(#pyr3)" opacity=".8"/>
+        <polygon points="46,100 46,155 74,155" fill="#a87828" opacity=".25"/>
+        <line x1="22"  y1="148" x2="70" y2="148" stroke="#c9973a" stroke-width=".4" opacity=".28"/>
+        <line x1="26"  y1="141" x2="66" y2="141" stroke="#c9973a" stroke-width=".4" opacity=".25"/>
+        <line x1="30"  y1="134" x2="62" y2="134" stroke="#c9973a" stroke-width=".4" opacity=".2"/>
+        <polygon points="46,100 43,108 49,108" fill="#e8c87a" opacity=".85"/>
+
+        <!-- SPHINX silhouette (small, in front of pyramid 1) -->
+        <ellipse cx="95" cy="153" rx="18" ry="7" fill="#dfc090" opacity=".75"/>
+        <ellipse cx="110" cy="149" rx="8" ry="6" fill="#dfc090" opacity=".75"/>
+        <!-- sphinx head -->
+        <ellipse cx="111" cy="144" rx="6" ry="7" fill="#e8c87a" opacity=".75"/>
+        <!-- sphinx headdress -->
+        <rect x="106" y="137" width="10" height="5" fill="#d4b060" opacity=".65" rx="1"/>
+        <!-- sphinx face -->
+        <ellipse cx="114" cy="145" rx="1.5" ry="1" fill="#c9973a" opacity=".5"/>
+
+        <!-- Palm tree left -->
+        <line x1="14" y1="155" x2="14" y2="108" stroke="#a87828" stroke-width="2.5" opacity=".5"/>
+        <ellipse cx="14" cy="103" rx="14" ry="6" fill="#7a9a6a" opacity=".5" transform="rotate(-10 14 103)"/>
+        <ellipse cx="5"  cy="97"  rx="11" ry="4" fill="#9ab88a" opacity=".42" transform="rotate(-30 5 97)"/>
+        <ellipse cx="23" cy="97"  rx="11" ry="4" fill="#9ab88a" opacity=".42" transform="rotate(30 23 97)"/>
+
+        <!-- Moroccan rose (Hind's touch) -->
+        <circle cx="205" cy="80" r="9"  fill="#f5c0c8" opacity=".5"/>
+        <circle cx="205" cy="80" r="5.5" fill="#e090a4" opacity=".55"/>
+        <circle cx="205" cy="80" r="3"  fill="#d07890" opacity=".65"/>
+        <ellipse cx="215" cy="86" rx="6" ry="2.2" fill="#9ab88a" opacity=".42" transform="rotate(20 215 86)"/>
+
+        <!-- Crescent & star in sky -->
+        <path d="M165 25 Q168 18 175 20 Q170 23 169 29 Q172 35 180 33 Q175 40 168 36 Q162 32 165 25Z" fill="#d4788a" opacity=".35"/>
+        <circle cx="182" cy="17" r="1.8" fill="#c9973a" opacity=".4"/>
+
+        <!-- Text -->
+        <text x="120" y="185" text-anchor="middle" font-family="'Great Vibes', cursive" font-size="20" fill="#6a1530" opacity=".85">Ahmed</text>
+        <text x="120" y="201" text-anchor="middle" font-family="'Cinzel', serif" font-size="6.5" fill="rgba(184,134,26,.65)" letter-spacing="2.5">🇪🇬 PYRAMIDS OF GIZA</text>
+      </svg>
+    </div>
+
+    <!-- Love in bloom -->
+    <div class="gal-item" style="background:#fff8f5;min-height:220px">
+      <svg width="100%" height="210" viewBox="0 0 240 210" fill="none">
+        <rect width="240" height="210" fill="#fff8f5"/>
+        <circle cx="120" cy="68" r="28" fill="#f5c0c8" opacity=".42"/><circle cx="120" cy="68" r="18" fill="#e090a4" opacity=".48"/><circle cx="120" cy="68" r="10" fill="#d07890" opacity=".58"/><circle cx="120" cy="68" r="5" fill="#c06080" opacity=".68"/>
+        <ellipse cx="78" cy="88" rx="17" ry="6.5" fill="#9ab88a" opacity=".44" transform="rotate(-20 78 88)"/>
+        <ellipse cx="162" cy="88" rx="17" ry="6.5" fill="#9ab88a" opacity=".44" transform="rotate(20 162 88)"/>
+        <circle cx="55" cy="70" r="10" fill="#f0c8b0" opacity=".4"/><circle cx="55" cy="70" r="6" fill="#d89880" opacity=".45"/>
+        <circle cx="185" cy="70" r="10" fill="#f0c8b0" opacity=".4"/><circle cx="185" cy="70" r="6" fill="#d89880" opacity=".45"/>
+        <text x="120" y="138" text-anchor="middle" font-family="'Great Vibes', cursive" font-size="22" fill="#6a1530" opacity=".78">الحب في أجمل صوره</text>
+        <text x="120" y="164" text-anchor="middle" font-family="'Cinzel', serif" font-size="8" fill="rgba(184,134,26,.58)" letter-spacing="3">28 · 06 · 2026</text>
+      </svg>
+    </div>
+
+    <!-- Wide: lantern garland -->
+    <div class="gal-item wide" style="background:#fdf0f0;min-height:190px">
+      <svg width="100%" height="180" viewBox="0 0 560 180" fill="none">
+        <rect width="560" height="180" fill="#fdf0f0"/>
+        <path d="M0 58 Q140 28 280 22 Q420 28 560 58" stroke="#c8a07a" stroke-width=".9" fill="none" opacity=".32"/>
+        <circle cx="96" cy="42" r="13" fill="#f5c0c8" opacity=".44"/><circle cx="96" cy="42" r="7.5" fill="#e090a4" opacity=".5"/>
+        <circle cx="192" cy="30" r="15" fill="#f0c8b0" opacity=".4"/><circle cx="192" cy="30" r="8.5" fill="#d89880" opacity=".45"/>
+        <circle cx="280" cy="26" r="18" fill="#f5c0c8" opacity=".5"/><circle cx="280" cy="26" r="12" fill="#e090a4" opacity=".55"/><circle cx="280" cy="26" r="6.5" fill="#d07890" opacity=".65"/>
+        <circle cx="368" cy="30" r="15" fill="#f0c8b0" opacity=".4"/><circle cx="368" cy="30" r="8.5" fill="#d89880" opacity=".45"/>
+        <circle cx="464" cy="42" r="13" fill="#f5c0c8" opacity=".44"/><circle cx="464" cy="42" r="7.5" fill="#e090a4" opacity=".5"/>
+        <ellipse cx="138" cy="34" rx="13" ry="5.5" fill="#9ab88a" opacity=".38" transform="rotate(-10 138 34)"/>
+        <ellipse cx="422" cy="34" rx="13" ry="5.5" fill="#9ab88a" opacity=".38" transform="rotate(10 422 34)"/>
+        <g transform="translate(280,58)" opacity=".52">
+          <line x1="0" y1="0" x2="0" y2="12" stroke="#c9973a" stroke-width=".7"/>
+          <ellipse cx="0" cy="14" rx="9" ry="3.5" stroke="#c9973a" stroke-width=".6" fill="none"/>
+          <path d="M-12 18 Q-16 44 -12 64 Q-6 74 0 76 Q6 74 12 64 Q16 44 12 18Z" stroke="#c9973a" stroke-width=".7" fill="rgba(201,151,58,.06)"/>
+          <ellipse cx="0" cy="46" rx="5.5" ry="8" fill="rgba(212,120,138,.1)"/>
+        </g>
+        <text x="280" y="154" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-style="italic" font-size="17" fill="rgba(154,45,69,.52)">ليلة مغربية تتفتح بالحب</text>
+      </svg>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     RSVP
+═══════════════════════════════════════ -->
+<section id="rsvp">
+  <p class="s-label reveal">انضم إلينا</p>
+  <h2 class="s-title reveal">هل ستشرّفنا بحضورك؟</h2>
+  <div class="divider reveal"><div class="line"></div><div class="gem"></div><div class="line"></div></div>
+  <p class="rsvp-sub reveal">يُرجى تأكيد حضورك قبل <strong style="font-style:normal;color:var(--rose-dark)">1er Juin 2026</strong> حتى نتمكن من تجهيز استقبال حار لكل ضيف عزيز.</p>
+  <div class="rsvp-form reveal">
+    <input type="text" id="f-name" placeholder="اسمك الكامل *"/>
+    <input type="email" id="f-email" placeholder="بريدك الإلكتروني"/>
+    <select id="f-attend"><option value="" disabled selected>هل ستحضر؟ *</option><option value="Joyfully accepts">🌸 بكل سرور أحضر</option><option value="Regretfully declines">آسف، لن أتمكن من الحضور</option></select>
+    <input type="number" id="f-guests" placeholder="عدد الضيوف (بما فيهم أنت)" min="1" max="20"/>
+    <textarea id="f-msg" placeholder="رسالة لهند وأحمد (اختياري)"></textarea>
+    <button class="rsvp-btn" id="rsvp-btn" onclick="sendRSVP()">أرسل تأكيدي 🌸</button>
+    <div class="rsvp-ok" id="rsvp-ok">🌸 &nbsp; شكراً لك! تم استلام تأكيدك. لا نستطيع الانتظار للاحتفال معك! &nbsp; 🌸</div>
+    <div class="rsvp-err" id="rsvp-err">حدث خطأ ما — يرجى المحاولة مرة أخرى.</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer>
+  <div class="foot-names">Hind &amp; Ahmed</div>
+  <p class="foot-date">28 · Juin · 2026</p>
+  <p class="foot-tag">قلبان، ثقافتان، وعمر واحد</p>
+  <div class="foot-flags">
+    <svg width="28" height="19" viewBox="0 0 28 19" style="border-radius:2px;opacity:.6;box-shadow:0 1px 4px rgba(0,0,0,.3)"><rect width="28" height="19" fill="#C1272D"/><polygon points="14,3 15.3,7.5 20,7.5 16.4,10 17.7,14.5 14,12 10.3,14.5 11.6,10 8,7.5 12.7,7.5" fill="none" stroke="#006233" stroke-width=".7"/></svg>
+    <span class="foot-heart">♡</span>
+    <svg width="28" height="19" viewBox="0 0 28 19" style="border-radius:2px;opacity:.6;box-shadow:0 1px 4px rgba(0,0,0,.3)"><rect width="28" height="6.33" fill="#CE1126"/><rect y="6.33" width="28" height="6.34" fill="#fff"/><rect y="12.67" width="28" height="6.33" fill="#000"/><g transform="translate(10,6.5) scale(.46)"><rect width="11" height="6.5" rx="1" fill="#C09300"/><rect x="1" y="-3.5" width="3.5" height="4.5" rx="1" fill="#C09300"/><rect x="6.5" y="-3.5" width="3.5" height="4.5" rx="1" fill="#C09300"/><rect x="3.5" y="2.5" width="4" height="5.5" fill="#C09300"/><rect x="2" y="6" width="7" height="1.8" rx=".5" fill="#C09300"/></g></svg>
+  </div>
+  <p style="font-family:'Cinzel',serif;font-size:8px;letter-spacing:4px;color:rgba(245,234,208,.2);margin-top:24px;font-weight:600">بكل محبتنا</p>
+</footer>
+
+<script>
+// ── MENU ──
+function toggleMenu(){
+  document.getElementById('nav-mobile').classList.toggle('open');
+}
+
+// ── ENVELOPE ──
+document.getElementById('envelope-wrap').addEventListener('click', function() {
+  var flap = document.getElementById('env-flap');
+  flap.style.transform = 'rotateX(180deg)';
+  flap.style.transition = 'transform 0.5s ease';
+  setTimeout(function() {
+    var screen = document.getElementById('env-screen');
+    screen.style.opacity = '0';
+    screen.style.pointerEvents = 'none';
+    setTimeout(function() {
+      screen.style.display = 'none';
+    }, 700);
+  }, 500);
+});
+
+// ── PETALS ──
+(function(){
+  var c = document.getElementById('petals');
+  var colors = ['#f5c0c8','#f0c8b0','#f8d0d8','#fce0e8','#f0d8c8'];
+  for(var i=0;i<20;i++){
+    var p = document.createElement('div');
+    p.className = 'petal';
+    var sz = Math.random()*14+7;
+    p.style.cssText = 'left:'+Math.random()*100+'%;top:-60px;width:'+sz+'px;height:'+(sz*.6)+'px;background:'+colors[Math.floor(Math.random()*colors.length)]+';animation-duration:'+(Math.random()*9+7)+'s;animation-delay:'+(Math.random()*10)+'s;transform:rotate('+Math.random()*360+'deg);';
+    c.appendChild(p);
+  }
+})();
+
+// ── COUNTDOWN ──
+function tick(){
+  var t = new Date('2026-06-28T18:00:00'), now = new Date(), d = t - now;
+  if(d <= 0){ document.getElementById('cd-d').textContent='0'; return; }
+  document.getElementById('cd-d').textContent = String(Math.floor(d/86400000)).padStart(3,'0');
+  document.getElementById('cd-h').textContent = String(Math.floor((d%86400000)/3600000)).padStart(2,'0');
+  document.getElementById('cd-m').textContent = String(Math.floor((d%3600000)/60000)).padStart(2,'0');
+  document.getElementById('cd-s').textContent = String(Math.floor((d%60000)/1000)).padStart(2,'0');
+}
+tick(); setInterval(tick, 1000);
+
+// ── REVEAL ──
+var obs = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(function(el){ obs.observe(el); });
+
+// ── RSVP ──
+emailjs.init({publicKey: 'm400Vch_eY8o-xw07'});
+
+function sendRSVP(){
+  var name = document.getElementById('f-name').value.trim();
+  var email = document.getElementById('f-email').value.trim();
+  var attend = document.getElementById('f-attend').value;
+  var guests = document.getElementById('f-guests').value || '1';
+  var msg = document.getElementById('f-msg').value.trim();
+  if(!name){ alert('Please enter your name.'); return; }
+  if(!attend){ alert('Please let us know if you will attend.'); return; }
+  var btn = document.getElementById('rsvp-btn');
+  btn.disabled = true; btn.textContent = 'جارٍ الإرسال...';
+  emailjs.send('service_fext5dv', 'template_s5woqvo', {
+    guest_name: name,
+    guest_email: email,
+    email: email,
+    attending: attend,
+    guests: guests,
+    message: msg || '—'
+  }).then(function(response){
+    console.log('SUCCESS', response);
+    document.querySelector('.rsvp-form').style.opacity='.3';
+    document.querySelector('.rsvp-form').style.pointerEvents='none';
+    document.getElementById('rsvp-ok').style.display='block';
+  }, function(error){
+    console.log('FAILED', error);
+    btn.disabled=false; btn.textContent='أرسل تأكيدي 🌸';
+    var errDiv = document.getElementById('rsvp-err');
+    errDiv.style.display='block';
+    errDiv.textContent='Error ' + (error.status||'') + ': ' + (error.text||JSON.stringify(error));
+  });
+}
+</script>
+</body>
+</html>
